@@ -182,7 +182,7 @@ function draw(ok){
  $('eqn').hidden=$('notes').hidden=!ten;$('col').hidden=ten;
  if(ten){$('eqn').innerHTML=`${p.a} ${p.op} ${p.b} = <u class="${end?'f':''}">${end?p.ans:'?'}</u>`;$('notes').innerHTML=p.steps.slice(0,k+(ok?1:0)).map(x=>`<span>${x.note}</span>`).join('')}
  else $('col').innerHTML=column(ok);
- const g=miss?s.help:s.pic,num={on:miss>1,v:0};
+ const g=miss||ok&&s.pic?s.help:s.pic,num={on:miss>1,v:0};
  $('pic').hidden=!g;$('pic').className=s.bars?'bars':'';$('pic').innerHTML=g?g.map(x=>gr(x,num)).join(''):'';
  $('ask').textContent=s.ask;$('hint').textContent=miss?(miss>1&&s.ans?'番号のついたところを、数えてみよう':s.hint):'';
  $('in').innerHTML=Array.from({length:len},(_,i)=>`<b class="${ok?'ok':''}">${typed[i]??''}</b>`).join('')+(len>1&&typed&&!ok?'<button id="del">けす</button>':'');

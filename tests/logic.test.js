@@ -16,6 +16,7 @@ LEVELS.forEach((l,n)=>{
    const m=s.ask.match(/(\d+(?: [+-] \d+)+)は/);if(m)assert.strictEqual(eval(m[1]),s.ans,tag+s.ask);
    if(s.note){const [x,y]=s.note.split('=');assert.strictEqual(eval(x),eval(y),tag+s.note)}
   }
+  assert.strictEqual(p.steps.length,p.kind==='ten'?(p.op==='+'?3:2):p.op==='-'&&a%10<b%10?3:2,tag);
   if(p.kind==='ten')assert.strictEqual(p.steps.at(-1).ans,p.ans,tag);
   else{const w=Object.assign({},...p.steps.map(s=>s.put));assert.strictEqual(w.t*10+w.o,p.ans,tag);assert(w.t>0,tag);
    assert.strictEqual(!!w.carry,p.op==='+'&&a%10+b%10>9,tag);assert.strictEqual('lent' in w,p.op==='-'&&a%10<b%10,tag)}

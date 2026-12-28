@@ -15,8 +15,7 @@ function make10(a,b){
 function from10(a,b){
  const o=a-10,left=10-b,ans=a-b;
  return {kind:'ten',op:'-',a,b,ans,steps:[
-  {ask:`${a}は、10と いくつ?`,hint:'10のまとまりの 外にあるのは いくつかな',ans:o,pic:[R('a',10),R('b',o)],help:[R('a',10),R('B',o)],note:`${a} = 10 + ${o}`},
-  {ask:`10から ${b}をひくと、のこりは?`,hint:`10のうち、${b}こを 使ったよ`,ans:left,pic:[R('a',10),R('b',o)],help:[R('A',left)+R('x',b),R('b',o)],note:`10 - ${b} = ${left}`},
+  {ask:`${a}の中の 10から ${b}をひくと、のこりは?`,hint:`10のうち、${b}こを 使ったよ`,ans:left,pic:[R('a',10),R('b',o)],help:[R('A',left)+R('x',b),R('b',o)],note:`10 - ${b} = ${left}`},
   {ask:`のこりの ${left}と ${o}で、いくつ?`,hint:'のこったあわを、ぜんぶ合わせよう',ans,pic:[R('a',left)+R('x',b),R('b',o)],help:[R('A',left)+R('x',b),R('B',o)],note:`${left} + ${o} = ${ans}`},
  ]};
 }
@@ -26,8 +25,7 @@ function colAdd(a,b){
  const c=s>9?1:0,t=at+bt+c;
  if(c){
   const need=10-ao,full=R('a',ao)+R('b',need);
-  steps.push({at:'o',ask:`一のくらい。${ao} + ${bo}は?`,hint:`${bo}から ${need}もらって、10を作ろう`,ans:s,pic:[R('a',ao)+R('e',need),R('b',bo)],help:[full.toUpperCase(),R('B',s-10)],put:{}});
-  steps.push({at:'o',ask:`${s}の中の 10は、十のくらいへ行くよ。一のくらいに のこるのは?`,hint:'10のまとまりの 外にあるのは いくつかな',ans:s-10,pic:[full,R('b',s-10)],help:[full,R('B',s-10)],put:{carry:1,o:s-10}});
+  steps.push({at:'o',ask:`一のくらい。${ao} + ${bo}は?`,hint:`${bo}から ${need}もらって、10を作ろう`,ans:s,pic:[R('a',ao)+R('e',need),R('b',bo)],help:[full.toUpperCase(),R('B',s-10)],put:{carry:1,o:s-10}});
  }else steps.push({at:'o',ask:`一のくらい。${ao} + ${bo}は?`,hint:'あわを ぜんぶ合わせよう',ans:s,help:[R('A',ao),R('B',bo)],put:{o:s}});
  steps.push({at:'t',ask:c?`十のくらい。くり上がった1も入れて、1 + ${at} + ${bt}は?`:`十のくらい。${at} + ${bt}は?`,hint:'1本が、10のまとまり。ぜんぶで何本かな',ans:t,bars:true,help:[R('C',c),R('A',at),R('B',bt)],put:{t}});
  return {kind:'col',op:'+',a,b,ans,steps};
