@@ -73,6 +73,8 @@ svg{display:block}
 #col .ln{border-top:4px solid var(--ink)}#col s{text-decoration-color:var(--go);text-decoration-thickness:.09em;color:#8d87ad}
 #in{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;position:relative}
 #in b{width:1.500em;height:1.500em;border-radius:12px;border:4px solid var(--ink);font-size:clamp(26px,4vh,42px);display:grid;place-items:center;line-height:1}
+#in .w{width:auto;min-width:5.500em;font-size:clamp(20px,3vh,30px);height:clamp(39px,6vh,63px)}
+#pad .yn{grid-row:span 2;height:auto;min-height:calc(2*clamp(50px,8vh,86px) + 8px);font-size:clamp(26px,3.600vh,38px)}#pad[data-m=true]{grid-template-columns:1fr 1fr}
 #in b.ok{background:var(--sun)}
 #del{position:absolute;right:0;min-height:48px;padding:0 16px;border-radius:14px;background:#e4e1f0;font-weight:800}
 #pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -146,7 +148,7 @@ const BODY=[
 const ghost=n=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${BODY[n][1]}" fill="${BODY[n][0]}"/><g class="norm"><circle cx="37" cy="44" r="10" fill="#fff"/><circle cx="63" cy="44" r="10" fill="#fff"/><circle cx="35" cy="46" r="5" fill="#2b2350"/><circle cx="61" cy="46" r="5" fill="#2b2350"/><path d="M36 62q14 12 28 0q-3 16-14 16t-14-16Z" fill="#2b2350"/><path d="M44 71q6-5 12 0q-1 7-6 7t-6-7Z" fill="#ff7a9a"/></g><g class="ouch" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M29 37l12 7-12 7M71 37l-12 7 12 7"/><path d="M38 68q6-8 12 0t12 0"/></g></svg>`;
 const HELLO=['よごしちゃうぞー','おれのへやだぞ','ぬるぬる、べたーっ'],HIT=['うわっ、あわだ!','ち、ちぢむー','ひえー、しみるー','あわは、にがてだー'],TEASE=['きかないよー','くすぐったーい','べろべろばー'],BYE=['やられたー!','まいったー!','おぼえてろー!'];
 $('foam').innerHTML=[[2,10,26],[12,30,18],[22,8,30],[6,48,22],[26,42,20],[16,62,28],[30,22,16],[0,66,16]].map(([x,y,z],i)=>`<i style="--x:${x};--y:${y};--z:${z};--d:${i*40}"></i>`).join('');
-$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('');
+const PAD=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join(''),YN='<button class="yn" data-n="1">ひける</button><button class="yn" data-n="0">ひけない</button>';
 
 const show=id=>{for(const x of['home','play','win','adult'])$(x).hidden=x!==id;scrollTo(0,0)};
 const roomAt=i=>ROOMS[i%ROOMS.length];
@@ -180,12 +182,13 @@ function column(full){
 function draw(ok){
  const s=p.steps[k],ten=p.kind==='ten',end=ok&&k===p.steps.length-1,len=String(s.ans).length;
  $('eqn').hidden=$('notes').hidden=!ten;$('col').hidden=ten;
- if(ten){$('eqn').innerHTML=`${p.a} ${p.op} ${p.b} = <u class="${end?'f':''}">${end?p.ans:'?'}</u>`;$('notes').innerHTML=p.steps.slice(0,k+(ok?1:0)).map(x=>`<span>${x.note}</span>`).join('')}
+ if(ten){$('eqn').innerHTML=`${p.a} ${p.op} ${p.b} = <u class="${end?'f':''}">${end?p.ans:'?'}</u>`;$('notes').innerHTML=p.steps.slice(0,k+(ok?1:0)).filter(x=>x.note).map(x=>`<span>${x.note}</span>`).join('')}
  else $('col').innerHTML=column(ok);
  const g=miss||ok&&s.pic?s.help:s.pic,num={on:miss>1,v:0};
  $('pic').hidden=!g;$('pic').className=s.bars?'bars':'';$('pic').innerHTML=g?g.map(x=>gr(x,num)).join(''):'';
- $('ask').textContent=s.ask;$('hint').textContent=miss?(miss>1&&s.ans?'番号のついたところを、数えてみよう':s.hint):'';
- $('in').innerHTML=Array.from({length:len},(_,i)=>`<b class="${ok?'ok':''}">${typed[i]??''}</b>`).join('')+(len>1&&typed&&!ok?'<button id="del">けす</button>':'');
+ $('ask').textContent=s.ask;$('hint').textContent=miss?(miss>1&&s.ans&&!s.yn?'番号のついたところを、数えてみよう':s.hint):'';
+ if($('pad').dataset.m!==String(!!s.yn)){$('pad').dataset.m=!!s.yn;$('pad').innerHTML=s.yn?YN:PAD}
+ $('in').innerHTML=s.yn?`<b class="w${ok?' ok':''}">${ok?(s.ans?'ひける':'ひけない'):'?'}</b>`:Array.from({length:len},(_,i)=>`<b class="${ok?'ok':''}">${typed[i]??''}</b>`).join('')+(len>1&&typed&&!ok?'<button id="del">けす</button>':'');
 }
 function flash(c){const b=$('boss');b.className='';void b.offsetWidth;b.className=c}
 function key(d){

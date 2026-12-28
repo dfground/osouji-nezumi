@@ -41,15 +41,16 @@ with sync_playwright() as pw:
             else:
                 t = pg.evaluate("[...document.querySelectorAll('#col span')].map(e=>e.innerText.trim())")
                 a, op, c = t[4] + t[5], t[6], t[7] + t[8]
-            return pg.evaluate("([t,o,a,b])=>(t?o==='+'?make10:from10:o==='+'?colAdd:colSub)(a,b).steps.map(s=>s.ans)", [ten, op, int(a), int(c)])
+            return pg.evaluate("([t,o,a,b])=>(t?o==='+'?make10:teen:o==='+'?colAdd:colSub)(a,b).steps.map(s=>[s.ans,!!s.yn])", [ten, op, int(a), int(c)])
         def solve(tag=None, wrong=0):
             ans = steps()
-            for i, x in enumerate(ans):
+            for i, (x, yn) in enumerate(ans):
+                assert pg.locator('#pad .yn').count() == (2 if yn else 0)
                 if tag: look(f"{tag}_{i}")
                 for m in range(wrong):
-                    typ(str(x)[:-1] + str((x % 10 + 1) % 10))
+                    typ(1 - x if yn else str(x)[:-1] + str((x % 10 + 1) % 10))
                     assert pg.inner_text("#hint")
-                    if m and x: assert pg.evaluate("[...document.querySelectorAll('.gr i')].filter(e=>e.textContent).length") == x
+                    if m and x and not yn: assert pg.evaluate("[...document.querySelectorAll('.gr i')].filter(e=>e.textContent).length") == x
                     if tag: look(f"{tag}_{i}_miss{m + 1}")
                 typ(x); pg.clock.run_for(300)
                 if i == len(ans) - 1:
@@ -72,9 +73,13 @@ with sync_playwright() as pw:
             assert json.loads(saved())["level"] == max(0, lv - 1)
             for _ in range(2): solve()
             assert json.loads(saved())["rooms"] == ids[:lv + 1]; look(f"win{lv}")
+        # 引き算は、くり下がりのあるときとないときの両方(乱数を固定して選ぶ)
+        for lv in (2, 3, 6, 7):
+            for tag, r in (("list", .9), ("alt", 0)):
+                put(record([], lv)); pg.evaluate("r => { Math.random = () => r }", r); pg.click("#next"); solve(f"sub{lv}{tag}", wrong=2)
         put(record(ids, 7)); look("home_full"); pg.click("#next"); pg.click("#back"); put(record(ids + ids[:3], 7)); look("home_second")
         # 2けたの入力は、けして直せる
-        put(record([], 0)); pg.click("#next"); a = steps(); typ(a[0]); pg.clock.run_for(1000); typ(a[1]); pg.clock.run_for(1000)
+        put(record([], 0)); pg.click("#next"); a = [x for x, _ in steps()]; typ(a[0]); pg.clock.run_for(1000); typ(a[1]); pg.clock.run_for(1000)
         typ(9); pg.click("#del"); typ(a[2]); assert "bye" in pg.evaluate("document.querySelector('#boss').className")
         pg.click("#back"); pg.clock.run_for(3000); assert pg.is_visible("#home")  # 途中で戻っても、画面が勝手に変わらない
         # 書き出しと取り込み
