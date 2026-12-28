@@ -31,7 +31,7 @@ with sync_playwright() as pw:
             if OUT: pg.screenshot(path=f"{OUT}/{name}_{tag}.png")
         def saved(): return pg.evaluate(f"localStorage.getItem('{KEY}')")
         def put(v): pg.evaluate("([k,v]) => localStorage.setItem(k,v)", [KEY, v]); pg.reload()
-        def record(rooms, level, streak=0): return json.dumps({"v": 1, "rooms": rooms, "level": level, "streak": streak}, separators=(",", ":"))
+        def record(rooms, level, streak=0, fast=False): return json.dumps({"v": 1, "rooms": rooms, "level": level, "streak": streak, "fast": fast}, separators=(",", ":"))
         def typ(n):
             for d in str(n): pg.click(f'#pad [data-n="{d}"]')
         def steps():
@@ -61,9 +61,9 @@ with sync_playwright() as pw:
 
         pg.goto(URL); look("home"); assert saved() is None
         # 初めから1部屋。迷わず進むと段階が上がり、部屋が残る
-        pg.click("#next"); solve("first"); assert json.loads(saved()) == {"v": 1, "rooms": [], "level": 0, "streak": 1}
-        solve(); assert json.loads(saved())["level"] == 1; solve(); look("win")
-        assert json.loads(saved()) == {"v": 1, "rooms": ["kitchen"], "level": 1, "streak": 0}
+        pg.click("#next"); solve("first"); assert json.loads(saved()) == {"v": 1, "rooms": [], "level": 1, "streak": 0, "fast": True}
+        solve(); assert json.loads(saved())["level"] == 2; solve(); look("win")
+        assert json.loads(saved()) == {"v": 1, "rooms": ["kitchen"], "level": 2, "streak": 0, "fast": True}
         pg.click("#again"); assert pg.is_visible("#play")
         assert pg.evaluate("appBack()") is True and pg.is_visible("#home"); assert pg.evaluate("appBack()") is False
         # 全段階。間違えても進め、段階が下がる
@@ -77,7 +77,22 @@ with sync_playwright() as pw:
         for lv in (2, 3, 6, 7):
             for tag, r in (("list", .9), ("alt", 0)):
                 put(record([], lv)); pg.evaluate("r => { Math.random = () => r }", r); pg.click("#next"); solve(f"sub{lv}{tag}", wrong=2)
-        put(record(ids, 7)); look("home_full"); pg.click("#next"); pg.click("#back"); put(record(ids + ids[:3], 7)); look("home_second")
+        # 8部屋そろうとお祝い。戻るボタンでも見逃さない。そのあとは好きな部屋を選べて、記録の部屋は増減しない
+        for how in ("tap", "back"):
+            put(record(ids[:7], 7)); pg.click("#next"); solve(); solve(); solve()
+            assert pg.is_visible("#win") and pg.is_hidden("#again") and pg.inner_text("#thanks").startswith("冬のどんぐり")
+            if how == "tap": look("win_last"); pg.click("#toHome")
+            else: assert pg.evaluate("appBack()")
+            assert pg.is_visible("#party"); look("party"); pg.click("#partyEnd"); assert pg.is_visible("#full") and pg.is_hidden("#next"); look("home_full")
+            assert json.loads(saved())["rooms"] == ids
+        for i in (2, 7):
+            pg.click(f'[data-r="{i}"]'); solve(wrong=2); pg.click("#back"); assert pg.is_visible("#full") and json.loads(saved())["rooms"] == ids
+            pg.click(f'[data-r="{i}"]'); solve(); solve(); solve(); assert pg.is_visible("#win") and pg.is_hidden("#again"); look("win_again")
+            pg.click("#toHome"); assert pg.is_visible("#full") and json.loads(saved())["rooms"] == ids
+        put(record(ids[:3], 2)); assert pg.locator("[data-r]").count() == 0
+        # 前の版の記録(fast なし、9部屋以上)も、部屋を失わずに読める
+        put(json.dumps({"v": 1, "rooms": ids + ids[:3], "level": 4, "streak": 1})); assert pg.is_visible("#full") and pg.is_hidden("#homeWarn"); pg.click('[data-r="0"]'); solve()
+        assert json.loads(saved()) == {"v": 1, "rooms": ids + ids[:3], "level": 5, "streak": 0, "fast": True}
         # 2けたの入力は、けして直せる
         put(record([], 0)); pg.click("#next"); a = [x for x, _ in steps()]; typ(a[0]); pg.clock.run_for(1000); typ(a[1]); pg.clock.run_for(1000)
         typ(9); pg.click("#del"); typ(a[2]); assert "bye" in pg.evaluate("document.querySelector('#boss').className")

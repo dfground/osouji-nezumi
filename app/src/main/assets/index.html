@@ -32,10 +32,12 @@ svg{display:block}
 .rm svg{width:100%}
 .rm.no{color:#4a6f7c}.rm.no i{display:grid;place-items:center;aspect-ratio:320/200;background:#8fc9c9}.rm.no i svg{width:34%}
 .hs h2{font-size:18px;text-align:center;margin-bottom:4px}
+#full .scene{aspect-ratio:320/200}#full p{font-weight:800;font-size:clamp(19px,3vw,28px);text-align:center;line-height:1.4;margin-top:12px}
+button.rm{padding:0;background:var(--go);color:#fff;font-size:16px;line-height:2.300;box-shadow:0 4px 0 var(--god)}button.rm:active{transform:translateY(3px);box-shadow:0 1px 0 var(--god)}
 #foot{display:flex;justify-content:space-between;align-items:center;font-size:14px}
 #goAdult{background:none;min-height:48px;padding:0;text-decoration:underline}
-@media(min-width:700px){#home{padding:24px 32px 40px;gap:22px}.house{grid-template-columns:repeat(4,1fr)}.talk{font-size:26px;padding:12px 20px}#next .scene{aspect-ratio:320/170}}
-@media(min-width:1000px){#next .scene{aspect-ratio:320/130}}
+@media(min-width:700px){#full .scene{aspect-ratio:320/170}button.rm{font-size:20px}#home{padding:24px 32px 40px;gap:22px}.house{grid-template-columns:repeat(4,1fr)}.talk{font-size:26px;padding:12px 20px}#next .scene{aspect-ratio:320/170}}
+@media(min-width:1000px){#full .scene{aspect-ratio:320/170;width:auto;height:min(36vh,420px);margin:auto}#next .scene{aspect-ratio:320/130}}
 
 #play{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;max-width:760px;margin:auto;padding:8px 12px max(10px,env(safe-area-inset-bottom))}
 #stage{height:clamp(130px,25vh,340px)}
@@ -84,9 +86,9 @@ svg{display:block}
 @media(max-width:699px){#stage{height:clamp(118px,22vh,240px)}#mid{padding:2px 0;gap:12px}.bars{--k:clamp(18px,2.900vh,30px)!important}#pic{gap:6px 10px}}
 @media(min-width:900px) and (max-height:900px){#play{max-width:1240px;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);column-gap:20px}#stage{height:100%;grid-row:1/3}#stage>svg{overflow:visible}#boss{height:auto;width:40%}#stage .talk{max-width:none}}
 
-#win{max-width:900px;min-height:100%;margin:auto;padding:16px;display:grid;gap:16px;align-content:center;text-align:center}
-#win h2{font-size:clamp(28px,8vw,48px);line-height:1.2}
-#win .scene{aspect-ratio:320/200;width:min(100%,96vh);margin:auto}#win .talk{max-width:64%;text-align:left}
+#win,#party{max-width:900px;min-height:100%;margin:auto;padding:16px;display:grid;gap:16px;align-content:center;text-align:center}
+#win h2,#party h2{word-break:auto-phrase;text-wrap:balance;font-size:clamp(28px,8vw,48px);line-height:1.2}
+#win .scene,#party .scene{aspect-ratio:320/200;width:min(100%,96vh);margin:auto}#party p{font-weight:800;font-size:clamp(18px,3vw,28px)}#party .go{justify-self:center}#party .ms{animation:jump .7s 6;transform-box:fill-box}#party .cf{animation:fall 2.400s infinite linear;transform-box:fill-box}@keyframes fall{0%{transform:translateY(-70px)}100%{transform:translateY(150px) rotate(300deg);opacity:.2}}#win .talk{max-width:64%;text-align:left}
 #win .ms{animation:jump .7s 4;transform-box:fill-box}@keyframes jump{50%{translate:0 -12px}}
 #win .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #adult{max-width:640px;margin:auto;padding:16px;display:grid;gap:14px;justify-items:start}
@@ -98,6 +100,7 @@ svg{display:block}
  <h1>おそうじねずみ</h1>
  <p class="warn" id="homeWarn" hidden>部屋の記録を読めませんでした。「おとなの人へ」を見てください。</p>
  <button id="next"></button>
+ <div id="full" hidden><div class="scene"><svg id="fart" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></div><p>おばけが、また あそびに来たよ。<br>どの部屋を おそうじする?</p></div>
  <div id="houses"></div>
  <div id="foot"><button id="goAdult">おとなの人へ</button><span id="ver"></span></div>
 </main>
@@ -114,6 +117,11 @@ svg{display:block}
 <main id="win" hidden>
  <h2>ぴっかぴか!</h2><div class="scene"><svg id="wart" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><p class="talk" id="thanks"></p></div>
  <div class="row"><button class="go" id="again">つぎの部屋へ</button><button class="go sub" id="toHome">おうちを見る</button></div>
+</main>
+
+<main id="party" hidden>
+ <h2>ねずみの家、<wbr>ぜんぶ ぴかぴか!</h2><div class="scene"><svg id="part" viewBox="0 0 320 200" aria-hidden="true"></svg></div>
+ <p>みんなで パーティーだよ。<br>きれいにしてくれて、ありがとう!</p><button class="go" id="partyEnd">おうちを見る</button>
 </main>
 
 <main id="adult" hidden>
@@ -133,8 +141,8 @@ const $=i=>document.getElementById(i),pick=a=>a[Math.floor(Math.random()*a.lengt
 
 // 記録。読めないときは空とみなさず、保存を止めて元データを残す
 const KEY='osouji.house.v1',BROKEN_KEY='osouji.house.broken';
-const parse=t=>{const o=JSON.parse(t);if(!o||o.v!==1||!Array.isArray(o.rooms)||o.rooms.some(x=>typeof x!=='string')||!Number.isInteger(o.level)||!Number.isInteger(o.streak))throw new Error('形式が違う');return {rooms:o.rooms,level:o.level,streak:o.streak}};
-let rec={rooms:[],level:0,streak:0},rawBad=null,loadFailed=false;
+const parse=t=>{const o=JSON.parse(t);if(!o||o.v!==1||!Array.isArray(o.rooms)||o.rooms.some(x=>typeof x!=='string')||!Number.isInteger(o.level)||!Number.isInteger(o.streak))throw new Error('形式が違う');return {rooms:o.rooms,level:o.level,streak:o.streak,fast:o.fast!==false}}; // fast のない前の版の記録は、まだつまずいていない扱い
+let rec={rooms:[],level:0,streak:0,fast:true},rawBad=null,loadFailed=false;
 try{rawBad=localStorage.getItem(KEY);if(rawBad!==null)rec=parse(rawBad);rawBad=null}catch(e){loadFailed=true}
 const dump=()=>JSON.stringify({v:1,...rec});
 function store(){if(loadFailed)return false;try{localStorage.setItem(KEY,dump());return true}catch(e){return false}}
@@ -150,24 +158,26 @@ const HELLO=['よごしちゃうぞー','おれのへやだぞ','ぬるぬる、
 $('foam').innerHTML=[[2,10,26],[12,30,18],[22,8,30],[6,48,22],[26,42,20],[16,62,28],[30,22,16],[0,66,16]].map(([x,y,z],i)=>`<i style="--x:${x};--y:${y};--z:${z};--d:${i*40}"></i>`).join('');
 const PAD=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join(''),YN='<button class="yn" data-n="1">ひける</button><button class="yn" data-n="0">ひけない</button>';
 
-const show=id=>{for(const x of['home','play','win','adult'])$(x).hidden=x!==id;scrollTo(0,0)};
-const roomAt=i=>ROOMS[i%ROOMS.length];
+const show=id=>{for(const x of['home','play','win','party','adult'])$(x).hidden=x!==id;scrollTo(0,0)};
+const whole=()=>rec.rooms.length>=ROOMS.length; // 家が完成した
 const small=(r,o)=>`<svg viewBox="0 0 320 200" aria-hidden="true">${roomArt(r,o)}</svg>`;
 function home(){
- clearTimeout(timer);show('home');$('ver').textContent='v'+version();$('homeWarn').hidden=!loadFailed;
- const n=rec.rooms.length,r=roomAt(n);
- $('next').innerHTML=`<div class="scene"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${roomArt(r,{dirt:3,mouse:'sad'})}</svg><p class="talk">${r.help}</p><div class="gh">${ghost(n%3)}</div><span class="go">おそうじする</span></div>`;
- const cur=Math.floor(n/ROOMS.length);
- $('houses').innerHTML=Array.from({length:cur+1},(_,h)=>cur-h).map(h=>`<section class="hs"><h2>${h?`ねずみの家 ${h+1}けん目`:'ねずみの家'}</h2><svg class="roof" viewBox="0 0 400 62" aria-hidden="true"><path d="M296 6h30v40h-30Z" fill="#8a3f22"/><path d="M200 2L398 60H2Z" fill="#e0306a"/><circle cx="200" cy="36" r="11" fill="#ffd84d"/></svg><div class="house">${ROOMS.map((q,i)=>{const at=h*ROOMS.length+i;return at<n?`<div class="rm">${small(ROOMS.find(x=>x.id===rec.rooms[at])||q,{mouse:'happy'})}${q.name}</div>`:`<div class="rm no"><i>${ghost(i%3)}</i>${q.name}</div>`}).join('')}</div></section>`).join('');
+ clearTimeout(timer);if(feast){feast=false;$('part').innerHTML=partyArt();return show('party')}
+ show('home');$('ver').textContent='v'+version();$('homeWarn').hidden=!loadFailed;
+ const n=rec.rooms.length,all=whole(),r=ROOMS[n];$('next').hidden=all;$('full').hidden=!all;
+ if(all)$('fart').innerHTML=partyArt();
+ else $('next').innerHTML=`<div class="scene"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${roomArt(r,{dirt:3,mouse:'sad'})}</svg><p class="talk">${r.help}</p><div class="gh">${ghost(n%3)}</div><span class="go">おそうじする</span></div>`;
+ $('houses').innerHTML=`<section class="hs"><h2>ねずみの家</h2><svg class="roof" viewBox="0 0 400 62" aria-hidden="true"><path d="M296 6h30v40h-30Z" fill="#8a3f22"/><path d="M200 2L398 60H2Z" fill="#e0306a"/><circle cx="200" cy="36" r="11" fill="#ffd84d"/></svg><div class="house">${ROOMS.map((q,i)=>i>=n?`<div class="rm no"><i>${ghost(i%3)}</i>${q.name}</div>`:all?`<button class="rm" data-r="${i}">${small(q,{mouse:'happy'})}${q.name}</button>`:`<div class="rm">${small(q,{mouse:'happy'})}${q.name}</div>`).join('')}</div></section>`;
 }
 
-let room,n,p,k,miss,pm,typed,lock,timer,recent=[];
-function start(){room=roomAt(rec.rooms.length);n=0;show('play');$('bgr').setAttribute('preserveAspectRatio','xMidYMax '+(innerWidth>=900&&innerHeight<=900?'meet':'slice'));deal()}
+let room,again,g0,feast=false,n,p,k,miss,pm,typed,lock,timer,recent=[];
+// i=部屋。again=完成後の遊び(部屋は増えない)
+function start(i){again=whole();room=ROOMS[i];g0=i;n=0;show('play');$('bgr').setAttribute('preserveAspectRatio','xMidYMax '+(innerWidth>=900&&innerHeight<=900?'meet':'slice'));deal()}
 function deal(){
  p=next(rec.level,n,recent);recent.push(p.id);if(recent.length>6)recent.shift();
  k=0;pm=0;$('bgr').innerHTML=roomArt(room,{dirt:3-n,mouse:'sad'});
- $('boss').className='';$('boss').innerHTML=ghost((rec.rooms.length+n)%3);$('say').textContent=HELLO[n];
- $('hp').innerHTML=[0,1,2].map(i=>`<i class="${i<n?'out':''}">${i<n?'<svg viewBox="0 0 26 26" role="img" aria-label="退治した"><path d="M13 2l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fff"/></svg>':ghost((rec.rooms.length+i)%3)}</i>`).join('');
+ $('boss').className='';$('boss').innerHTML=ghost((g0+n)%3);$('say').textContent=HELLO[n];
+ $('hp').innerHTML=[0,1,2].map(i=>`<i class="${i<n?'out':''}">${i<n?'<svg viewBox="0 0 26 26" role="img" aria-label="退治した"><path d="M13 2l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fff"/></svg>':ghost((g0+i)%3)}</i>`).join('');
  ask();
 }
 function ask(){miss=0;typed='';lock=false;$('boss').style.setProperty('--s',1-.5*k/p.steps.length);draw()}
@@ -203,14 +213,16 @@ function key(d){
  if(!last){$('say').textContent=pick(HIT);flash('hit');timer=setTimeout(()=>{$('boss').className='';k++;ask()},900);return}
  // 1体退治
  $('say').textContent=pick(BYE);flash('hit bye');
- Object.assign(rec,adjust(rec,n,pm));if(n===2)rec.rooms.push(room.id);store();
+ Object.assign(rec,adjust(rec,n,pm));if(n===2&&!again){rec.rooms.push(room.id);feast=whole()}store();
  $('bgr').innerHTML=roomArt(room,{dirt:2-n,mouse:'happy'});
  timer=setTimeout(()=>{n++;n<3?deal():win()},2100);
 }
-function win(){show('win');$('wart').innerHTML=roomArt(room,{mouse:'happy'});$('thanks').textContent=room.thanks}
+function win(){show('win');$('wart').innerHTML=roomArt(room,{mouse:'happy'});$('thanks').textContent=again?'おばけを 追いはらってくれたんだね。ありがとう!':room.thanks;
+ $('again').hidden=whole();$('toHome').textContent=again?'部屋をえらぶ':feast?'みんなが よんでるよ!':'おうちを見る';$('toHome').className=whole()?'go':'go sub'}
 $('pad').onclick=e=>{const b=e.target.closest('[data-n]');if(b)key(b.dataset.n)};
 $('in').onclick=e=>{if(e.target.id==='del'&&!lock){typed='';draw()}};
-$('next').onclick=$('again').onclick=start;$('back').onclick=$('toHome').onclick=home;
+$('next').onclick=$('again').onclick=()=>start(rec.rooms.length);$('houses').onclick=e=>{const b=e.target.closest('[data-r]');if(b)start(+b.dataset.r)};
+$('back').onclick=$('toHome').onclick=$('partyEnd').onclick=home;
 
 // おとなの人へ
 $('goAdult').onclick=()=>{show('adult');$('adultWarn').hidden=!loadFailed;$('io').value='';$('ioMsg').textContent=''};
