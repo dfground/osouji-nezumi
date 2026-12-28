@@ -1,4 +1,4 @@
-const assert=require('assert'),{LEVELS,TOP,next,adjust}=require('../app/src/main/assets/logic.js');
+const assert=require('assert'),{LEVELS,TOP,next,adjust,king,slip}=require('../app/src/main/assets/logic.js');
 let total=0;
 LEVELS.forEach((l,n)=>{
  assert(l.list.length>=6,`段階${n}の問題が少ない`);
@@ -40,4 +40,10 @@ for(let v=0;v<=TOP;v++){const r=[];for(let i=0;i<300;i++){const p=next(v,i%3,r);
  const e=LEVELS[Math.max(0,v-1)],p=next(v,2);assert([...e.list,...(e.alt||[])].some(x=>x[0]===p.a&&x[1]===p.b)&&p.id.includes(e.make.name))}
 // くり下がりのあるなしが混ざる
 for(const v of [2,3,6,7]){let n=0;for(let i=0;i<900;i++){const p=next(v,0);n+=p.a%10<p.b%10}const r=v===6?1/3:2/3;assert(Math.abs(n/900-r)<.1,`段階${v} ${n}`)}
+// ボーナス: 足し算、引き算、どちらか。答えは2けた。くり上がり、くり下がりのあるなしが混ざる
+{const c={};for(let i=0;i<3000;i++){const n=i%3,p=king(n);assert(p.ans>9&&p.ans<100,p.id);assert(n===2||p.op==='+-'[n]);
+ const h=p.op==='+'?p.a%10+p.b%10>9:p.a%10<p.b%10;const q=n+p.op+h;c[q]=(c[q]||0)+1}
+ assert.strictEqual(Object.keys(c).length,8);assert(Math.abs(c['0+true']/1000-2/3)<.1&&Math.abs(c['1-true']/1000-2/3)<.1);
+ const s=(a,op,b,g)=>slip({a,b,op,ans:op==='+'?a+b:a-b},g);
+ assert(s(47,'+',28,65).includes('くり上がり'));assert(s(52,'-',18,46).includes('2から 8は ひけない'));assert(s(52,'-',18,44).includes('1へる'));assert(s(47,'+',28,76).includes('一のくらいから'));assert(s(47,'-',12,45).includes('一のくらいから'))}
 console.log(`OK 全${total}問`);

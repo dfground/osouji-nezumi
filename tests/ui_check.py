@@ -23,15 +23,16 @@ with sync_playwright() as pw:
         pg.clock.install()
 
         def look(tag):
-            over = pg.evaluate("""() => [...document.querySelectorAll('main *')].filter(e => e.getClientRects().length && !e.closest('svg,#boss,#foam') && (e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1)).map(e => e.outerHTML.slice(0, 90))""")
+            over = pg.evaluate("""() => [...document.querySelectorAll('main *')].filter(e => e.getClientRects().length && !e.closest('svg,.boss,.foam') && (e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1)).map(e => e.outerHTML.slice(0, 90))""")
             assert not over, (name, tag, over)
             if pg.is_visible("#play"):  # 遊ぶ画面は、スクロールなしで全部見える
                 r = pg.evaluate("(()=>{const w=document.querySelector('#work');return [w.scrollHeight-w.clientHeight, document.documentElement.scrollHeight-innerHeight]})()")
                 assert max(r) <= 1, (name, tag, r)
+            if pg.is_visible('#duel'): assert pg.evaluate('document.documentElement.scrollHeight-innerHeight') <= 0 and pg.evaluate("document.querySelector('#paper').clientHeight") >= 200, (name, tag)
             if OUT: pg.screenshot(path=f"{OUT}/{name}_{tag}.png")
         def saved(): return pg.evaluate(f"localStorage.getItem('{KEY}')")
         def put(v): pg.evaluate("([k,v]) => localStorage.setItem(k,v)", [KEY, v]); pg.reload()
-        def record(rooms, level, streak=0, fast=False): return json.dumps({"v": 1, "rooms": rooms, "level": level, "streak": streak, "fast": fast}, separators=(",", ":"))
+        def record(rooms, level, streak=0, fast=False, flag=False): return json.dumps({"v": 1, "rooms": rooms, "level": level, "streak": streak, "fast": fast, "flag": flag}, separators=(",", ":"))
         def typ(n):
             for d in str(n): pg.click(f'#pad [data-n="{d}"]')
         def steps():
@@ -54,16 +55,16 @@ with sync_playwright() as pw:
                     if tag: look(f"{tag}_{i}_miss{m + 1}")
                 typ(x); pg.clock.run_for(300)
                 if i == len(ans) - 1:
-                    assert pg.evaluate("document.querySelector('#boss').className") == "hit bye"
+                    assert pg.evaluate("document.querySelector('#boss').className") == "boss hit bye"
                     if tag: look(f"{tag}_done")
                     typ(5); pg.clock.run_for(2000)  # 演出のあいだに押しても、次に影響しない
                 else: pg.clock.run_for(800)
 
         pg.goto(URL); look("home"); assert saved() is None
         # 初めから1部屋。迷わず進むと段階が上がり、部屋が残る
-        pg.click("#next"); solve("first"); assert json.loads(saved()) == {"v": 1, "rooms": [], "level": 1, "streak": 0, "fast": True}
+        pg.click("#next"); solve("first"); assert json.loads(saved()) == {"v": 1, "rooms": [], "level": 1, "streak": 0, "fast": True, "flag": False}
         solve(); assert json.loads(saved())["level"] == 2; solve(); look("win")
-        assert json.loads(saved()) == {"v": 1, "rooms": ["kitchen"], "level": 2, "streak": 0, "fast": True}
+        assert json.loads(saved()) == {"v": 1, "rooms": ["kitchen"], "level": 2, "streak": 0, "fast": True, "flag": False}
         pg.click("#again"); assert pg.is_visible("#play")
         assert pg.evaluate("appBack()") is True and pg.is_visible("#home"); assert pg.evaluate("appBack()") is False
         # 全段階。間違えても進め、段階が下がる
@@ -92,7 +93,39 @@ with sync_playwright() as pw:
         put(record(ids[:3], 2)); assert pg.locator("[data-r]").count() == 0
         # 前の版の記録(fast なし、9部屋以上)も、部屋を失わずに読める
         put(json.dumps({"v": 1, "rooms": ids + ids[:3], "level": 4, "streak": 1})); assert pg.is_visible("#full") and pg.is_hidden("#homeWarn"); pg.click('[data-r="0"]'); solve()
-        assert json.loads(saved()) == {"v": 1, "rooms": ids + ids[:3], "level": 5, "streak": 0, "fast": True}
+        assert json.loads(saved()) == {"v": 1, "rooms": ids + ids[:3], "level": 5, "streak": 0, "fast": True, "flag": False}
+        # 親玉おばけ: 完成するまで出ない。紙に書けて、もどす、ぜんぶけす、画面の向きの変更ができる
+        put(record(ids[:7], 7)); assert pg.is_hidden("#king")
+        def ink(): return pg.evaluate("(()=>{const c=document.querySelector('#ink'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>0;return n})()")
+        def stroke(pts):  # マス目の単位(横は中央が0)
+            r = pg.evaluate("(()=>{const r=document.querySelector('#ink').getBoundingClientRect();return [r.left+r.width/2,r.top,Math.floor(r.height/4)]})()")
+            for i, (x, y) in enumerate(pts):
+                pg.mouse.move(r[0] + x * r[2], r[1] + y * r[2])
+                if not i: pg.mouse.down()
+            pg.mouse.up()
+        def kans(): return pg.evaluate("t=>{const [a,o,b]=t.split(' ');return o==='+'?+a+ +b:a-b}", pg.inner_text("#keq"))
+        def kty(n):
+            for d in f"{n:02d}": pg.click(f'#kpad [data-n="{d}"]')
+        put(record(ids, 7)); look("home_king"); pg.click("#king"); assert ink() == 0; look("duel_0")
+        stroke([(-.2, 1.2), (.3, 1.2), (0, 1.8)]); one = ink(); assert one > 0; stroke([(-1.5, 3), (1.5, 3)]); two = ink(); assert two > one
+        pg.click("#undo"); assert ink() == one; stroke([(.7, 1.2), (1.3, 1.8)])
+        pg.set_viewport_size({"width": h, "height": max(w, 600)}); pg.wait_for_function("document.querySelector('#ink').width>0"); assert ink() > 0
+        pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(100); look("duel_ink")
+        a = kans(); kty(a - 1 if a > 10 else a + 1); assert pg.get_attribute("#ktip", "class") == "bad" and ink() > 0 and pg.is_hidden("#khelp")  # 間違えても、書いた字は残る
+        pg.click('#kpad [data-n="9"]'); pg.click("#kdel"); kty(a - 1 if a > 10 else a + 1); assert pg.is_visible("#khelp"); look("duel_miss2")
+        pg.click("#wipe"); assert ink() == 0; stroke([(0, 1), (0, 2)]); kty(a); look("duel_hit"); kty(11); pg.clock.run_for(1600)
+        assert ink() == 0 and pg.is_visible("#duel") and not json.loads(saved())["flag"]
+        # 一緒に解いても1問に数え、段階は動かない
+        a = kans()
+        for _ in range(2): kty(a - 1 if a > 10 else a + 1)
+        pg.click("#khelp"); assert pg.is_visible("#play"); look("together")
+        for x, _ in steps(): typ(x); pg.clock.run_for(1000)
+        pg.clock.run_for(600); assert pg.is_visible("#duel"); kty(kans()); assert json.loads(saved()) == json.loads(record(ids, 7, flag=True)); look("duel_bye")
+        pg.clock.run_for(2200); assert pg.is_visible("#win"); look("win_king"); pg.click("#toHome"); assert pg.is_visible("#full"); look("home_flag")
+        pg.click("#king"); kty(kans()); assert pg.evaluate("appBack()"); pg.clock.run_for(3000); assert pg.is_visible("#home")  # 途中で戻っても画面が変わらない
+        pg.click('[data-r="1"]'); solve(); assert json.loads(saved())["flag"] is True
+        # 旗のない記録を取り込んでも、旗は残る
+        pg.click("#back"); pg.click("#goAdult"); pg.fill("#io", record(ids, 3)); pg.click("#take"); assert json.loads(saved()) == json.loads(record(ids, 3, flag=True))
         # 2けたの入力は、けして直せる
         put(record([], 0)); pg.click("#next"); a = [x for x, _ in steps()]; typ(a[0]); pg.clock.run_for(1000); typ(a[1]); pg.clock.run_for(1000)
         typ(9); pg.click("#del"); typ(a[2]); assert "bye" in pg.evaluate("document.querySelector('#boss').className")
