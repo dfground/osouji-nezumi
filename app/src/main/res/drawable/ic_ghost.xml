@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- よごれおばけと、あわ。108dp の安全領域(中央66dp)に収める -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#6B4FA3" android:pathData="M30,60 C30,42 39,31 53,31 C67,31 76,42 76,60 L76,80 L68,73 L61,81 L53,73 L45,81 L38,73 L30,80 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M37,53 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z M55,53 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z" />
+    <path android:fillColor="#2B2350" android:pathData="M42,55 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M60,55 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M48,66 a5,4 0 1,0 10,0 a5,4 0 1,0 -10,0 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M66,37 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z M24,71 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z M70,75 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z" />
+    <path android:fillColor="#7FD3F0" android:pathData="M69,37 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z M27,71 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+</vector>
