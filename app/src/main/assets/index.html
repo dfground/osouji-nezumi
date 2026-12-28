@@ -1,1 +1,233 @@
-<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>おそうじねずみ</title><body style="background:#a6e6dc;color:#2b2350;font:700 20px sans-serif;text-align:center;padding-top:30vh">おそうじねずみ<br>準備中</body></html>
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>おそうじねずみ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#a6e6dc;--ink:#2b2350;--go:#e0306a;--god:#9c1a45;--sun:#ffd84d;--w:#fff;--a:#2f9be0;--b:#ff9a2e;--c:#e0306a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--go);outline-offset:2px}
+h1,h2,b{font-weight:800}h1,h2,p{margin:0}
+[hidden]{display:none!important}
+svg{display:block}
+.go{background:var(--go);color:#fff;font-weight:800;font-size:20px;min-height:56px;padding:0 28px;border-radius:28px;box-shadow:0 5px 0 var(--god)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--god)}
+.go.sub{background:var(--w);color:var(--ink);box-shadow:0 5px 0 #6fbfb2}
+.scene{position:relative;overflow:hidden;border-radius:22px;background:var(--ink)}
+.scene>svg{width:100%;height:100%}
+.talk{position:absolute;left:4%;top:7%;max-width:56%;background:var(--w);border-radius:16px;padding:8px 14px;font-weight:800;line-height:1.35;font-size:17px;word-break:auto-phrase}
+.warn{background:var(--go);color:#fff;font-weight:800;border-radius:14px;padding:10px 14px}
+
+#home{max-width:980px;margin:auto;padding:14px 16px 28px;display:grid;gap:14px}
+#home h1{font-size:clamp(30px,8.600vw,52px);line-height:1.1}
+#next{display:block;width:100%;padding:0;text-align:left;background:none}
+#next .scene{aspect-ratio:320/200}
+#next .go{position:absolute;right:4%;bottom:6%;display:flex;align-items:center;font-size:clamp(18px,4.500vw,28px)}
+#next .gh{position:absolute;right:9%;top:12%;width:34%}
+.house{background:var(--w);border-radius:6px 6px 22px 22px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.roof{height:auto;width:100%;margin-bottom:-14px}
+.rm{border-radius:12px;overflow:hidden;background:#d5f3ee;text-align:center;font-weight:800;font-size:14px;line-height:1.9}
+.rm svg{width:100%}
+.rm.no{color:#4a6f7c}.rm.no i{display:grid;place-items:center;aspect-ratio:320/200;background:#8fc9c9}.rm.no i svg{width:34%}
+.hs h2{font-size:18px;text-align:center;margin-bottom:4px}
+#foot{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+#goAdult{background:none;min-height:48px;padding:0;text-decoration:underline}
+@media(min-width:700px){#home{padding:24px 32px 40px;gap:22px}.house{grid-template-columns:repeat(4,1fr)}.talk{font-size:26px;padding:12px 20px}#next .scene{aspect-ratio:320/170}}
+@media(min-width:1000px){#next .scene{aspect-ratio:320/130}}
+
+#play{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;max-width:760px;margin:auto;padding:8px 12px max(10px,env(safe-area-inset-bottom))}
+#stage{height:clamp(130px,25vh,340px)}
+#back{position:absolute;left:8px;top:8px;width:48px;height:48px;border-radius:50%;background:var(--w);display:grid;place-items:center;z-index:3;padding:0}
+#stage .talk{left:64px;top:8px;max-width:56%;font-size:14px;padding:6px 12px}
+#hp{position:absolute;left:12px;bottom:8px;display:flex;gap:6px}#hp i{width:30px;height:30px;border-radius:50%;background:var(--w);display:grid;place-items:center}#hp svg{width:24px;height:24px}#hp .out{opacity:.95;background:var(--sun)}
+#boss{position:absolute;right:7%;bottom:4%;height:84%;aspect-ratio:1;transform-origin:50% 100%;transition:transform .35s;transform:scale(var(--s,1))}
+#boss svg{width:100%;height:100%;overflow:visible}
+.ouch,.hit .norm{display:none}.hit .ouch{display:block}
+#boss svg{animation:float 1.8s infinite ease-in-out}@keyframes float{50%{transform:translateY(-5%)}}
+#boss.hit svg{animation:shake .4s}@keyframes shake{20%{transform:translate(-8%,0) rotate(-8deg)}60%{transform:translate(8%,0) rotate(8deg)}}
+#boss.tease svg{animation:tease .5s}@keyframes tease{30%{transform:rotate(-14deg)}70%{transform:rotate(14deg)}}
+#boss.bye svg{animation:bye 1.5s .35s both}@keyframes bye{30%{transform:translateY(-14%) rotate(20deg) scale(1.15)}100%{transform:translate(60%,-90%) rotate(900deg) scale(0)}}
+#foam i{position:absolute;right:calc(7% + var(--x)*1%);bottom:calc(var(--y)*1%);width:calc(var(--z)*1px);height:calc(var(--z)*1px);border-radius:50%;background:#fff;border:3px solid #7fd3f0;opacity:0}
+#foam.on i{animation:foam .8s calc(var(--d)*1ms)}@keyframes foam{0%{transform:translateY(80px) scale(.3);opacity:1}70%{transform:none;opacity:1}100%{transform:scale(1.5);opacity:0}}
+
+#work{background:var(--w);border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;overflow-y:auto}
+#eqn{font-weight:800;font-size:clamp(30px,5.600vh,64px);line-height:1.1;text-align:center;letter-spacing:.02em}
+#eqn u{text-decoration:none;display:inline-block;min-width:1.500em;border-radius:.2em;background:#e4e1f0;text-align:center}
+#eqn u.f{background:var(--sun)}
+#notes{display:flex;justify-content:center;gap:6px;min-height:28px;margin-top:4px;flex-wrap:wrap}#notes span{background:#dff5f1;border-radius:9px;padding:0 9px;font-weight:800;font-size:clamp(14px,2.100vh,22px)}
+#mid{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 0}
+#ask,#hint{word-break:auto-phrase}
+#ask{font-weight:800;font-size:clamp(18px,2.900vh,30px);line-height:1.35;text-align:center;text-wrap:balance}
+#hint{font-weight:800;color:#8a1740;font-size:clamp(15px,2.200vh,22px);text-align:center;line-height:1.4;text-wrap:balance}
+#pic{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;align-items:flex-start;--k:clamp(20px,3.500vh,40px)}
+.gr{display:grid;gap:3px;padding:5px;border-radius:10px;grid-template-columns:repeat(var(--c),var(--k));background:#efedf7}
+.gr i{height:var(--k);border-radius:50%;font:800 calc(var(--k)*.56)/1 sans-serif;color:var(--ink);display:grid;place-items:center;background:var(--a)}
+.gr .b{background:var(--b)}.gr .c{background:var(--sun)}.gr .e{background:#fff;border:2px dashed #8d87ad}.gr .x{background:none;border:2px solid #c9c5dc}
+.gr .a.t{background:#8fd0fa}.gr .b.t{background:#ffc98a}
+.bars .gr{grid-template-columns:repeat(var(--n),calc(var(--k)*.8))}.bars .gr i{height:calc(var(--k)*2.300);border-radius:6px}
+#col{display:grid;grid-template-columns:repeat(3,1.500em);font-weight:800;font-size:clamp(28px,5.200vh,60px);line-height:1.15;text-align:center;flex:none}
+#col .sm{font-size:.55em;line-height:1.3;color:var(--go);min-height:1.300em}
+#col .on{background:#fff1b8}#col .on.top{border-radius:10px 10px 0 0}#col .on.end{border-radius:0 0 10px 10px}
+#col .ln{border-top:4px solid var(--ink)}#col s{text-decoration-color:var(--go);text-decoration-thickness:.09em;color:#8d87ad}
+#in{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;position:relative}
+#in b{width:1.500em;height:1.500em;border-radius:12px;border:4px solid var(--ink);font-size:clamp(26px,4vh,42px);display:grid;place-items:center;line-height:1}
+#in .w{width:auto;min-width:5.500em;font-size:clamp(20px,3vh,30px);height:clamp(39px,6vh,63px)}
+#pad .yn{grid-row:span 2;height:auto;min-height:calc(2*clamp(50px,8vh,86px) + 8px);font-size:clamp(26px,3.600vh,38px)}#pad[data-m=true]{grid-template-columns:1fr 1fr}
+#in b.ok{background:var(--sun)}
+#del{position:absolute;right:0;min-height:48px;padding:0 16px;border-radius:14px;background:#e4e1f0;font-weight:800}
+#pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#pad button{height:clamp(50px,8vh,86px);border-radius:16px;background:var(--w);font-weight:800;font-size:clamp(26px,4vh,42px);box-shadow:0 4px 0 #6fbfb2}
+#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #6fbfb2}
+@media(min-width:700px){#play{padding:16px 24px 20px;gap:14px}#stage .talk{font-size:24px;left:72px}#hp i{width:46px;height:46px}#hp svg{width:38px;height:38px}#work{padding:18px}#ask{font-size:28px}#hint{font-size:21px}}
+@media(max-width:699px){#stage{height:clamp(118px,22vh,240px)}#mid{padding:2px 0;gap:12px}.bars{--k:clamp(18px,2.900vh,30px)!important}#pic{gap:6px 10px}}
+@media(min-width:900px) and (max-height:900px){#play{max-width:1240px;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);column-gap:20px}#stage{height:100%;grid-row:1/3}#stage>svg{overflow:visible}#boss{height:auto;width:40%}#stage .talk{max-width:none}}
+
+#win{max-width:900px;min-height:100%;margin:auto;padding:16px;display:grid;gap:16px;align-content:center;text-align:center}
+#win h2{font-size:clamp(28px,8vw,48px);line-height:1.2}
+#win .scene{aspect-ratio:320/200;width:min(100%,96vh);margin:auto}#win .talk{max-width:64%;text-align:left}
+#win .ms{animation:jump .7s 4;transform-box:fill-box}@keyframes jump{50%{translate:0 -12px}}
+#win .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#adult{max-width:640px;margin:auto;padding:16px;display:grid;gap:14px;justify-items:start}
+#io{width:100%;height:140px;font:16px/1.4 monospace;border:3px solid var(--ink);border-radius:12px;padding:10px;-webkit-user-select:text;user-select:text}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#boss.bye{visibility:hidden}}
+</style></head><body>
+
+<main id="home">
+ <h1>おそうじねずみ</h1>
+ <p class="warn" id="homeWarn" hidden>部屋の記録を読めませんでした。「おとなの人へ」を見てください。</p>
+ <button id="next"></button>
+ <div id="houses"></div>
+ <div id="foot"><button id="goAdult">おとなの人へ</button><span id="ver"></span></div>
+</main>
+
+<main id="play" hidden>
+ <div class="scene" id="stage"><svg id="bgr" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <button id="back" aria-label="もどる"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M16 5l-8 8 8 8" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <p class="talk" id="say" role="status"></p><div id="boss"></div><div id="foam"></div><div id="hp"></div></div>
+ <div id="work"><div id="eqn"></div><div id="notes"></div><div id="mid"><div id="col"></div><div id="pic"></div></div>
+  <p id="ask"></p><p id="hint" role="status"></p><div id="in"></div></div>
+ <div id="pad"></div>
+</main>
+
+<main id="win" hidden>
+ <h2>ぴっかぴか!</h2><div class="scene"><svg id="wart" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><p class="talk" id="thanks"></p></div>
+ <div class="row"><button class="go" id="again">つぎの部屋へ</button><button class="go sub" id="toHome">おうちを見る</button></div>
+</main>
+
+<main id="adult" hidden>
+ <h2>部屋の記録の書き出しと取り込み</h2>
+ <p class="warn" id="adultWarn" hidden>保存した記録を読めませんでした。元のデータは残してあり、上書きしていません。まず「書き出す」で元のデータをコピーしてください。取り込むと、新しい記録で始められます。</p>
+ <p>アプリを消すと記録も消えます。書き出した文字を、メモなどに貼って保存してください。</p>
+ <button class="go" id="copy">書き出す(コピー)</button>
+ <textarea id="io" aria-label="書き出した文字" placeholder="書き出した文字をここに貼り付ける"></textarea>
+ <button class="go" id="take">取り込む</button><p id="ioMsg" role="status"></p>
+ <button class="go sub" id="adultBack">もどる</button>
+</main>
+
+<script src="logic.js"></script><script src="rooms.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// 記録。読めないときは空とみなさず、保存を止めて元データを残す
+const KEY='osouji.house.v1',BROKEN_KEY='osouji.house.broken';
+const parse=t=>{const o=JSON.parse(t);if(!o||o.v!==1||!Array.isArray(o.rooms)||o.rooms.some(x=>typeof x!=='string')||!Number.isInteger(o.level)||!Number.isInteger(o.streak))throw new Error('形式が違う');return {rooms:o.rooms,level:o.level,streak:o.streak}};
+let rec={rooms:[],level:0,streak:0},rawBad=null,loadFailed=false;
+try{rawBad=localStorage.getItem(KEY);if(rawBad!==null)rec=parse(rawBad);rawBad=null}catch(e){loadFailed=true}
+const dump=()=>JSON.stringify({v:1,...rec});
+function store(){if(loadFailed)return false;try{localStorage.setItem(KEY,dump());return true}catch(e){return false}}
+const version=()=>{try{return window.Android.getVersion()||'不明'}catch(e){return '開発用'}};
+
+// よごれおばけ3種: ほこり、べたべた、かび
+const BODY=[
+ ['#8d84b8','M50 8c10-8 22 0 22 10c14-2 20 12 13 20c12 6 10 22-1 26c4 14-10 22-20 17c-6 12-24 12-29 0c-12 6-24-4-20-17c-12-4-12-21 0-26c-7-9 0-22 13-20c0-11 13-18 22-10Z'],
+ ['#5f9e3a','M50 8c26 0 38 20 38 42v34c0 9-12 9-12 0v-6c0-8-10-8-10 0v14c0 9-13 9-13 0v-10c0-8-10-8-10 0v6c0 9-13 9-13 0v-9c0-8-9-8-9 0c0 8-9 8-9 0V50C12 28 24 8 50 8Z'],
+ ['#6b4fa3','M50 4l9 14 16-7 1 17 17 2-7 16 12 12-15 8 3 17-17-1-6 15-13-10-13 10-6-15-17 1 3-17-15-8 12-12-7-16 17-2 1-17 16 7Z']];
+const ghost=n=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${BODY[n][1]}" fill="${BODY[n][0]}"/><g class="norm"><circle cx="37" cy="44" r="10" fill="#fff"/><circle cx="63" cy="44" r="10" fill="#fff"/><circle cx="35" cy="46" r="5" fill="#2b2350"/><circle cx="61" cy="46" r="5" fill="#2b2350"/><path d="M36 62q14 12 28 0q-3 16-14 16t-14-16Z" fill="#2b2350"/><path d="M44 71q6-5 12 0q-1 7-6 7t-6-7Z" fill="#ff7a9a"/></g><g class="ouch" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M29 37l12 7-12 7M71 37l-12 7 12 7"/><path d="M38 68q6-8 12 0t12 0"/></g></svg>`;
+const HELLO=['よごしちゃうぞー','おれのへやだぞ','ぬるぬる、べたーっ'],HIT=['うわっ、あわだ!','ち、ちぢむー','ひえー、しみるー','あわは、にがてだー'],TEASE=['きかないよー','くすぐったーい','べろべろばー'],BYE=['やられたー!','まいったー!','おぼえてろー!'];
+$('foam').innerHTML=[[2,10,26],[12,30,18],[22,8,30],[6,48,22],[26,42,20],[16,62,28],[30,22,16],[0,66,16]].map(([x,y,z],i)=>`<i style="--x:${x};--y:${y};--z:${z};--d:${i*40}"></i>`).join('');
+const PAD=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join(''),YN='<button class="yn" data-n="1">ひける</button><button class="yn" data-n="0">ひけない</button>';
+
+const show=id=>{for(const x of['home','play','win','adult'])$(x).hidden=x!==id;scrollTo(0,0)};
+const roomAt=i=>ROOMS[i%ROOMS.length];
+const small=(r,o)=>`<svg viewBox="0 0 320 200" aria-hidden="true">${roomArt(r,o)}</svg>`;
+function home(){
+ clearTimeout(timer);show('home');$('ver').textContent='v'+version();$('homeWarn').hidden=!loadFailed;
+ const n=rec.rooms.length,r=roomAt(n);
+ $('next').innerHTML=`<div class="scene"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${roomArt(r,{dirt:3,mouse:'sad'})}</svg><p class="talk">${r.help}</p><div class="gh">${ghost(n%3)}</div><span class="go">おそうじする</span></div>`;
+ const cur=Math.floor(n/ROOMS.length);
+ $('houses').innerHTML=Array.from({length:cur+1},(_,h)=>cur-h).map(h=>`<section class="hs"><h2>${h?`ねずみの家 ${h+1}けん目`:'ねずみの家'}</h2><svg class="roof" viewBox="0 0 400 62" aria-hidden="true"><path d="M296 6h30v40h-30Z" fill="#8a3f22"/><path d="M200 2L398 60H2Z" fill="#e0306a"/><circle cx="200" cy="36" r="11" fill="#ffd84d"/></svg><div class="house">${ROOMS.map((q,i)=>{const at=h*ROOMS.length+i;return at<n?`<div class="rm">${small(ROOMS.find(x=>x.id===rec.rooms[at])||q,{mouse:'happy'})}${q.name}</div>`:`<div class="rm no"><i>${ghost(i%3)}</i>${q.name}</div>`}).join('')}</div></section>`).join('');
+}
+
+let room,n,p,k,miss,pm,typed,lock,timer,recent=[];
+function start(){room=roomAt(rec.rooms.length);n=0;show('play');$('bgr').setAttribute('preserveAspectRatio','xMidYMax '+(innerWidth>=900&&innerHeight<=900?'meet':'slice'));deal()}
+function deal(){
+ p=next(rec.level,n,recent);recent.push(p.id);if(recent.length>6)recent.shift();
+ k=0;pm=0;$('bgr').innerHTML=roomArt(room,{dirt:3-n,mouse:'sad'});
+ $('boss').className='';$('boss').innerHTML=ghost((rec.rooms.length+n)%3);$('say').textContent=HELLO[n];
+ $('hp').innerHTML=[0,1,2].map(i=>`<i class="${i<n?'out':''}">${i<n?'<svg viewBox="0 0 26 26" role="img" aria-label="退治した"><path d="M13 2l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fff"/></svg>':ghost((rec.rooms.length+i)%3)}</i>`).join('');
+ ask();
+}
+function ask(){miss=0;typed='';lock=false;$('boss').style.setProperty('--s',1-.5*k/p.steps.length);draw()}
+const gr=(g,num)=>{let c=0;return g&&`<div class="gr" style="--c:${Math.min(5,g.length)};--n:${g.length}">${[...g].map(x=>{const t=x!==x.toLowerCase();return `<i class="${x.toLowerCase()}${t&&num.on?' t':''}">${t&&num.on?++num.v:''}</i>`}).join('')}</div>`};
+function column(full){
+ const w=Object.assign({},...p.steps.slice(0,k+(full?1:0)).map(s=>s.put)),at=full&&k===p.steps.length-1?'':p.steps[k].at,T=n=>Math.floor(n/10),O=n=>n%10;
+ const c=(x,v,cls='')=>`<span class="${cls}${x&&x===at?' on':''}">${v}</span>`;
+ return c('','','sm')+c('t',w.carry?1:'lent' in w?w.lent:'','sm top')+c('o','lent' in w?10:'','sm top')
+  +c('','')+c('t','lent' in w?`<s>${T(p.a)}</s>`:T(p.a))+c('o',O(p.a))+c('',p.op)+c('t',T(p.b))+c('o',O(p.b))
+  +c('','','ln')+c('t',w.t??'&nbsp;','ln end')+c('o',w.o??'&nbsp;','ln end');
+}
+function draw(ok){
+ const s=p.steps[k],ten=p.kind==='ten',end=ok&&k===p.steps.length-1,len=String(s.ans).length;
+ $('eqn').hidden=$('notes').hidden=!ten;$('col').hidden=ten;
+ if(ten){$('eqn').innerHTML=`${p.a} ${p.op} ${p.b} = <u class="${end?'f':''}">${end?p.ans:'?'}</u>`;$('notes').innerHTML=p.steps.slice(0,k+(ok?1:0)).filter(x=>x.note).map(x=>`<span>${x.note}</span>`).join('')}
+ else $('col').innerHTML=column(ok);
+ const g=miss||ok&&s.pic?s.help:s.pic,num={on:miss>1,v:0};
+ $('pic').hidden=!g;$('pic').className=s.bars?'bars':'';$('pic').innerHTML=g?g.map(x=>gr(x,num)).join(''):'';
+ $('ask').textContent=s.ask;$('hint').textContent=miss?(miss>1&&s.ans&&!s.yn?'番号のついたところを、数えてみよう':s.hint):'';
+ if($('pad').dataset.m!==String(!!s.yn)){$('pad').dataset.m=!!s.yn;$('pad').innerHTML=s.yn?YN:PAD}
+ $('in').innerHTML=s.yn?`<b class="w${ok?' ok':''}">${ok?(s.ans?'ひける':'ひけない'):'?'}</b>`:Array.from({length:len},(_,i)=>`<b class="${ok?'ok':''}">${typed[i]??''}</b>`).join('')+(len>1&&typed&&!ok?'<button id="del">けす</button>':'');
+}
+function flash(c){const b=$('boss');b.className='';void b.offsetWidth;b.className=c}
+function key(d){
+ if(lock)return;const s=p.steps[k];typed+=d;
+ if(typed.length<String(s.ans).length)return draw();
+ lock=true;
+ if(+typed!==s.ans){
+  miss++;pm++;$('say').textContent=pick(TEASE);flash('tease');typed='';lock=false;return draw();
+ }
+ draw(true);$('foam').className='';void $('foam').offsetWidth;$('foam').className='on';
+ const last=k===p.steps.length-1;
+ if(!last){$('say').textContent=pick(HIT);flash('hit');timer=setTimeout(()=>{$('boss').className='';k++;ask()},900);return}
+ // 1体退治
+ $('say').textContent=pick(BYE);flash('hit bye');
+ Object.assign(rec,adjust(rec,n,pm));if(n===2)rec.rooms.push(room.id);store();
+ $('bgr').innerHTML=roomArt(room,{dirt:2-n,mouse:'happy'});
+ timer=setTimeout(()=>{n++;n<3?deal():win()},2100);
+}
+function win(){show('win');$('wart').innerHTML=roomArt(room,{mouse:'happy'});$('thanks').textContent=room.thanks}
+$('pad').onclick=e=>{const b=e.target.closest('[data-n]');if(b)key(b.dataset.n)};
+$('in').onclick=e=>{if(e.target.id==='del'&&!lock){typed='';draw()}};
+$('next').onclick=$('again').onclick=start;$('back').onclick=$('toHome').onclick=home;
+
+// おとなの人へ
+$('goAdult').onclick=()=>{show('adult');$('adultWarn').hidden=!loadFailed;$('io').value='';$('ioMsg').textContent=''};
+$('adultBack').onclick=home;
+$('copy').onclick=async()=>{const t=loadFailed?rawBad||'':dump();$('io').value=t;let ok=false;
+ try{window.Android.copyText(t);ok=true}catch(e){try{await navigator.clipboard.writeText(t);ok=true}catch(e2){}}
+ $('ioMsg').textContent=ok?'コピーしました':'コピーできませんでした。上の文字を選んでコピーしてください'};
+$('take').onclick=()=>{let got;try{got=parse($('io').value.trim())}catch(e){$('ioMsg').textContent='読み取れません。書き出した文字を、そのまま全部貼り付けてください';return}
+ if(!loadFailed&&got.rooms.length<rec.rooms.length){$('ioMsg').textContent=`今の記録のほうが部屋が多い(${rec.rooms.length}部屋)ので、そのまま残しました`;return}
+ const was=rec,bad=loadFailed;
+ if(loadFailed){try{if(rawBad!==null)localStorage.setItem(BROKEN_KEY,rawBad)}catch(e){$('ioMsg').textContent='保存できませんでした';return}loadFailed=false}
+ rec=got;
+ if(!store()){rec=was;loadFailed=bad;$('ioMsg').textContent='保存できませんでした';return}
+ rawBad=null;$('adultWarn').hidden=true;$('ioMsg').textContent=`${rec.rooms.length}部屋の記録を取り込みました`};
+
+// Androidの戻るボタン。最初の画面なら false を返し、アプリを閉じる
+window.appBack=()=>{if(!$('home').hidden)return false;home();return true};
+home();
+}
+</script></body></html>
