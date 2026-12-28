@@ -81,4 +81,18 @@ function adjust({level,streak,fast},n,miss){
  if(n===2)return {level,streak,fast};
  return fast||streak+1>=2?{level:clamp(level+1),streak:0,fast}:{level,streak:streak+1,fast};
 }
-if(typeof module!=='undefined')module.exports={LEVELS,TOP,next,adjust};
+// ボーナスステージ。手順に分けず、2けたの筆算を自分で書いて解く。1問目は足し算、2問目は引き算、3問目はどちらか
+function king(n,recent=[],rnd=Math.random){
+ const add=n===0||n===2&&rnd()<.5,hard=rnd()<2/3,make=add?colAdd:colSub,list=add?LEVELS[hard?5:4].list:hard?BORROW:KEEP;
+ const id=x=>x.join(make.name),fresh=list.filter(x=>!recent.includes(id(x))),x=fresh[Math.floor(rnd()*fresh.length)];
+ return Object.assign(make(...x),{id:id(x)});
+}
+// ボーナスで間違えたときの一言。よくある間違いなら、そこを言う
+function slip({a,b,op,ans},got){
+ const ao=O(a),bo=O(b);
+ if(op==='+'&&ao+bo>9&&got===ans-10)return 'くり上がりの1を、わすれていない?';
+ if(op==='-'&&ao<bo&&O(got)===bo-ao)return `${ao}から ${bo}は ひけないよ。10を かりよう`;
+ if(op==='-'&&ao<bo&&got===ans+10)return '10をかりたら、十のくらいは 1へるよ';
+ return '一のくらいから、もう一度 見てみよう';
+}
+if(typeof module!=='undefined')module.exports={LEVELS,TOP,next,adjust,king,slip};

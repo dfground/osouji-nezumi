@@ -61,4 +61,12 @@ function partyArt(){
  <path d="M134 100h52v34h-52Z" fill="#ffc21a"/><path d="M134 100h52v8c-6 8-11 8-17 0c-6 8-12 8-18 0c-6 8-11 8-17 0Z" fill="#fff"/><path d="M148 78c-3 16 6 20 12 22c6-2 15-7 12-22Z" fill="#e5203c"/><path d="M146 79c6-7 10-2 14-8c4 6 9 1 14 8c-8 6-20 6-28 0Z" fill="#8fe07a"/>
  ${m(0,2,84)}${m(1,318,84,1)}${m(2,54,92)}${m(3,266,92,1)}${m(4,0,142)}${m(5,320,142,1)}${m(6,50,150)}${m(7,270,150,1)}`;
 }
+// 親玉を倒したお祝い。屋根に金の旗
+const FLAG='<path d="M200 6v-36" stroke="#8a3f22" stroke-width="4" stroke-linecap="round"/><path d="M202-30c12-7 20 7 36 0v20c-16 7-24-7-36 0Z" fill="#ffc21a"/><path d="M216-27l2.400 5 5.500.7-4 3.800 1 5.500-4.900-2.700-4.900 2.700 1-5.500-4-3.800 5.500-.7Z" fill="#fff"/>';
+function flagArt(){
+ const m=(i,x,y,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-.6:.6} .6)">${mouseArt(ROOMS[i].fur,0,0,false)}</g>`;
+ return `<rect x="-200" y="-600" width="720" height="800" fill="#8ed8f5"/><rect x="-200" y="160" width="720" height="60" fill="#5cb85c"/><g fill="#fff" opacity=".9"><circle cx="38" cy="104" r="13"/><circle cx="54" cy="98" r="16"/><circle cx="71" cy="105" r="12"/></g>
+ <path d="M150 112h140v58h-140Z" fill="#fff"/><path d="M204 170v-26c0-20 32-20 32 0v26Z" fill="#2f9e6e"/><g fill="#8ed8f5"><rect x="164" y="124" width="26" height="22" rx="3"/><rect x="250" y="124" width="26" height="22" rx="3"/></g><path d="M220 62L304 116H136Z" fill="#e0306a"/><g transform="translate(-60 64) scale(1.4)">${FLAG}</g>
+ ${m(0,8,140)}${m(1,66,148)}${m(3,318,146,1)}`;
+}
 if(typeof module!=='undefined')module.exports={ROOMS};
