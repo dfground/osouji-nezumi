@@ -7,7 +7,7 @@ function make10(a,b){
  const need=10-a,rest=b-need,ans=a+b,filled=R('a',a)+R('b',need);
  return {kind:'ten',op:'+',a,b,ans,steps:[
   {ask:`${a}は、あと いくつで 10になる?`,hint:'空いているところが、いくつあるかな',ans:need,pic:[R('a',a)+R('e',need),R('b',b)],help:[R('a',a)+R('E',need),R('b',b)],note:`${a} + ${need} = 10`},
-  {ask:`${b}から ${need}あげると、のこりは?`,hint:`${b}のうち、${need}こが 10のほうへ 行ったよ`,ans:rest,pic:[filled,R('b',b)],help:[filled,R('B',rest)+R('x',need)],note:`${b} - ${need} = ${rest}`},
+  {ask:`${b}から ${need}あげると、のこりは?`,hint:`${b}のうち、${need}こが 10のほうへ 行ったよ`,ans:rest,pic:[filled,R('b',rest)+R('x',need)],help:[filled,R('B',rest)+R('x',need)],note:`${b} - ${need} = ${rest}`},
   {ask:`10と ${rest}で、いくつ?`,hint:'10のまとまりと、のこりを合わせよう',ans,pic:[filled,R('b',rest)],help:[filled.toUpperCase(),R('B',rest)],note:`10 + ${rest} = ${ans}`},
  ]};
 }

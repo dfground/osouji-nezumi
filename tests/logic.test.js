@@ -10,6 +10,8 @@ LEVELS.forEach((l,n)=>{
    // 番号を振るところの数 = 答え
    assert.strictEqual(s.help.join('').replace(/[^A-Z]/g,'').length,s.ans,tag+s.ask);
    for(const g of [...s.help,...(s.pic||[])])assert(g.length<=10,tag);
+   // 足し算では、ぬりつぶした丸の合計がいつも答えと同じ(10へ移した分を二重に出さない)
+   if(p.op==='+'&&!s.bars)for(const g of [s.pic,s.help])if(g){const c=g.join('').replace(/[ex]/gi,'').length;assert.strictEqual(c,p.kind==='ten'?p.ans:a%10+b%10,tag+s.ask)}
    // 問いの中の式と答えが合う
    const m=s.ask.match(/(\d+(?: [+-] \d+)+)は/);if(m)assert.strictEqual(eval(m[1]),s.ans,tag+s.ask);
    if(s.note){const [x,y]=s.note.split('=');assert.strictEqual(eval(x),eval(y),tag+s.note)}
