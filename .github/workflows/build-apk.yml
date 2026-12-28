@@ -18,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Test logic
+        run: node tests/logic.test.js
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

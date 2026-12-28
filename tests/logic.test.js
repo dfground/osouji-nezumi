@@ -1,0 +1,31 @@
+const assert=require('assert'),{LEVELS,TOP,next,adjust}=require('../app/src/main/assets/logic.js');
+let total=0;
+LEVELS.forEach((l,n)=>{
+ assert(l.list.length>=6,`段階${n}の問題が少ない`);
+ for(const [a,b] of l.list){
+  const p=l.make(a,b),tag=`段階${n} ${a}${p.op}${b}`;total++;
+  assert.strictEqual(p.ans,p.op==='+'?a+b:a-b,tag);assert(p.ans>0&&p.ans<100,tag);
+  for(const s of p.steps){
+   assert(Number.isInteger(s.ans)&&s.ans>=0&&s.ans<100,tag);
+   // 番号を振るところの数 = 答え
+   assert.strictEqual(s.help.join('').replace(/[^A-Z]/g,'').length,s.ans,tag+s.ask);
+   for(const g of [...s.help,...(s.pic||[])])assert(g.length<=10,tag);
+   // 問いの中の式と答えが合う
+   const m=s.ask.match(/(\d+(?: [+-] \d+)+)は/);if(m)assert.strictEqual(eval(m[1]),s.ans,tag+s.ask);
+   if(s.note){const [x,y]=s.note.split('=');assert.strictEqual(eval(x),eval(y),tag+s.note)}
+  }
+  if(p.kind==='ten')assert.strictEqual(p.steps.at(-1).ans,p.ans,tag);
+  else{const w=Object.assign({},...p.steps.map(s=>s.put));assert.strictEqual(w.t*10+w.o,p.ans,tag);assert(w.t>0,tag);
+   assert.strictEqual(!!w.carry,p.op==='+'&&a%10+b%10>9,tag);assert.strictEqual('lent' in w,p.op==='-'&&a%10<b%10,tag)}
+ }
+});
+// 難しさの調整
+assert.deepStrictEqual(adjust({level:3,streak:1},0,0),{level:4,streak:0});
+assert.deepStrictEqual(adjust({level:3,streak:1},2,0),{level:3,streak:1});
+assert.deepStrictEqual(adjust({level:3,streak:1},1,1),{level:3,streak:0});
+assert.deepStrictEqual(adjust({level:3,streak:1},2,2),{level:2,streak:0});
+assert.strictEqual(adjust({level:0,streak:0},0,5).level,0);assert.strictEqual(adjust({level:TOP,streak:1},0,0).level,TOP);
+// 最近の問題を続けて出さない。3問目は1つやさしい
+for(let v=0;v<=TOP;v++){const r=[];for(let i=0;i<300;i++){const p=next(v,i%3,r);assert(!r.includes(p.id));r.push(p.id);if(r.length>5)r.shift()}
+ const e=LEVELS[Math.max(0,v-1)],p=next(v,2);assert(e.list.some(x=>x[0]===p.a&&x[1]===p.b)&&p.id.includes(e.make.name))}
+console.log(`OK 全${total}問`);
