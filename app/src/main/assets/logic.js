@@ -75,11 +75,10 @@ function next(level,n,recent=[],rnd=Math.random){
  const x=fresh[Math.floor(rnd()*fresh.length)];
  return Object.assign(l.make(...x),{id:id(x)});
 }
-// 1問終わったあとの段階。miss=迷った回数
-function adjust({level,streak},n,miss){
- if(miss>1)return {level:clamp(level-1),streak:0};
- if(miss===1)return {level,streak:0};
- if(n===2)return {level,streak};
- return streak+1>=2?{level:clamp(level+1),streak:0}:{level,streak:streak+1};
+// 1問終わったあとの段階。miss=迷った回数、fast=まだ一度もつまずいていない(1問ごとに上げる)
+function adjust({level,streak,fast},n,miss){
+ if(miss)return {level:miss>1?clamp(level-1):level,streak:0,fast:false};
+ if(n===2)return {level,streak,fast};
+ return fast||streak+1>=2?{level:clamp(level+1),streak:0,fast}:{level,streak:streak+1,fast};
 }
 if(typeof module!=='undefined')module.exports={LEVELS,TOP,next,adjust};

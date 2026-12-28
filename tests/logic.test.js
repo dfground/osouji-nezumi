@@ -26,11 +26,15 @@ LEVELS.forEach((l,n)=>{
  }
 });
 // 難しさの調整
-assert.deepStrictEqual(adjust({level:3,streak:1},0,0),{level:4,streak:0});
-assert.deepStrictEqual(adjust({level:3,streak:1},2,0),{level:3,streak:1});
-assert.deepStrictEqual(adjust({level:3,streak:1},1,1),{level:3,streak:0});
-assert.deepStrictEqual(adjust({level:3,streak:1},2,2),{level:2,streak:0});
+assert.deepStrictEqual(adjust({level:3,streak:1,fast:false},0,0),{level:4,streak:0,fast:false});
+assert.deepStrictEqual(adjust({level:3,streak:1,fast:false},2,0),{level:3,streak:1,fast:false});
+assert.deepStrictEqual(adjust({level:3,streak:1,fast:false},1,1),{level:3,streak:0,fast:false});
+assert.deepStrictEqual(adjust({level:3,streak:1,fast:false},2,2),{level:2,streak:0,fast:false});
 assert.strictEqual(adjust({level:0,streak:0},0,5).level,0);assert.strictEqual(adjust({level:TOP,streak:1},0,0).level,TOP);
+// 最初につまずくまでは、1問ごとに上がる(3問目は上げない)
+{let s={level:0,streak:0,fast:true};const seen=[];for(let i=0;i<12;i++){seen.push(s.level);s=adjust(s,i%3,0)}
+ assert.deepStrictEqual(seen,[0,1,2,2,3,4,4,5,6,6,7,7]);
+ assert.deepStrictEqual(adjust(s,2,1),{level:7,streak:0,fast:false});assert.deepStrictEqual(adjust({level:3,streak:0,fast:true},0,2),{level:2,streak:0,fast:false})}
 // 最近の問題を続けて出さない。3問目は1つやさしい
 for(let v=0;v<=TOP;v++){const r=[];for(let i=0;i<300;i++){const p=next(v,i%3,r);assert(!r.includes(p.id));r.push(p.id);if(r.length>5)r.shift()}
  const e=LEVELS[Math.max(0,v-1)],p=next(v,2);assert([...e.list,...(e.alt||[])].some(x=>x[0]===p.a&&x[1]===p.b)&&p.id.includes(e.make.name))}

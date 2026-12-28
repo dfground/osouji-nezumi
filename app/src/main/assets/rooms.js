@@ -51,4 +51,14 @@ const mouseArt=(fur,x,y,sad)=>`<g transform="translate(${x} ${y})" class="ms"><p
 function roomArt(r,{dirt=0,mouse=null}={}){
  return `<rect x="-200" y="-600" width="720" height="800" fill="${r.wall}"/><rect x="-200" y="150" width="720" height="50" fill="${r.floor}"/>${r.art}<g fill="#54497a" opacity=".82">${DIRT.slice(3-dirt).join('')}</g>${dirt?'':'<g fill="#fff"><path d="M112 30l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/><path d="M300 100l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="M150 100l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></g>'}${mouse?mouseArt(r.fur,14,104,mouse==='sad'):''}`;
 }
+// 8部屋そろったお祝い。助けた8匹がケーキを囲む
+function partyArt(){
+ const m=(i,x,y,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-.56:.56} .56)">${mouseArt(ROOMS[i].fur,0,0,false)}</g>`;
+ const conf=[[20,60],[52,30],[88,64],[110,28],[146,20],[176,44],[204,18],[232,58],[262,32],[300,56],[132,54],[284,20]].map(([x,y],i)=>`<rect class="cf" style="animation-delay:${i*130}ms" x="${x}" y="${y}" width="7" height="7" rx="${i%2*3.5}" fill="${['#ffd84d','#ff7aa5','#7fd3f0','#8fe07a'][i%4]}"/>`).join('');
+ return `<rect x="-200" y="-600" width="720" height="800" fill="#4a3f9a"/><rect x="-200" y="128" width="720" height="80" fill="#3f9e6e"/>
+ <path d="M0 6c54 24 106 24 160 0c54 24 106 24 160 0" fill="none" stroke="#fff" stroke-width="2.500"/><g fill="#ffe67a"><circle cx="30" cy="17" r="6"/><circle cx="80" cy="25" r="6"/><circle cx="130" cy="17" r="6"/><circle cx="190" cy="17" r="6"/><circle cx="240" cy="25" r="6"/><circle cx="290" cy="17" r="6"/></g>${conf}
+ <ellipse cx="160" cy="182" rx="50" ry="10" fill="#e9b872"/><path d="M118 134h84v44h-84Z" fill="#ffc21a"/><g fill="#e09a00"><circle cx="134" cy="160" r="6"/><circle cx="160" cy="168" r="5"/><circle cx="186" cy="157" r="7"/></g><path d="M118 134h84v10c-7 9-14 9-21 0c-7 9-14 9-21 0c-7 9-14 9-21 0c-7 9-14 9-21 0Z" fill="#fff"/>
+ <path d="M134 100h52v34h-52Z" fill="#ffc21a"/><path d="M134 100h52v8c-6 8-11 8-17 0c-6 8-12 8-18 0c-6 8-11 8-17 0Z" fill="#fff"/><path d="M148 78c-3 16 6 20 12 22c6-2 15-7 12-22Z" fill="#e5203c"/><path d="M146 79c6-7 10-2 14-8c4 6 9 1 14 8c-8 6-20 6-28 0Z" fill="#8fe07a"/>
+ ${m(0,2,84)}${m(1,318,84,1)}${m(2,54,92)}${m(3,266,92,1)}${m(4,0,142)}${m(5,320,142,1)}${m(6,50,150)}${m(7,270,150,1)}`;
+}
 if(typeof module!=='undefined')module.exports={ROOMS};
